@@ -553,6 +553,8 @@ services:
 
     postgres:
         image: postgres:17
+        profiles:
+            - full        
         environment:
             POSTGRES_USER: n8n
             POSTGRES_PASSWORD: n8n
