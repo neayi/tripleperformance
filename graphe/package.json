@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@fontsource/raleway": "^5.1.0",
-    "esbuild": "^0.24.0",
+    "esbuild": "^0.28.1",
     "sigma": "^3.0.0"
   }
 }
