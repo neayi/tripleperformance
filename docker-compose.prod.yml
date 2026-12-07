@@ -231,7 +231,7 @@ services:
       - "traefik.http.routers.web_preprod.tls.certresolver=letsencrypt"
       - "traefik.http.services.web_preprod.loadbalancer.server.port=80"
       - "traefik.http.routers.web_preprod.middlewares=admin-whitelist@docker"
-      - "traefik.http.middlewares.admin-whitelist.ipwhitelist.sourcerange=82.67.168.223/32"
+      - "traefik.http.middlewares.admin-whitelist.ipallowlist.sourcerange=82.67.168.223/32"
     networks:
       traefik:
       default:
@@ -348,7 +348,7 @@ services:
       - "traefik.http.routers.elasticvue.tls.certresolver=letsencrypt"
       - "traefik.http.services.elasticvue.loadbalancer.server.port=8080"
       - "traefik.http.routers.elasticvue.middlewares=admin-whitelist@docker"
-      - "traefik.http.middlewares.admin-whitelist.ipwhitelist.sourcerange=82.67.168.223/32"
+      - "traefik.http.middlewares.admin-whitelist.ipallowlist.sourcerange=82.67.168.223/32"
     networks:
       - default
       - traefik
