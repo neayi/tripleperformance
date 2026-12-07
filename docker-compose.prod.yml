@@ -718,7 +718,7 @@ services:
       - MYSQL_HOST=${MYSQL_HOST:-db}
       - MYSQL_USER=${MYSQL_USER}
       - MYSQL_PASSWORD=${MYSQL_PASSWORD}
-      - FR_MYSQL_DB=${FR_MYSQL_DB:-wiki}
+      - FR_MYSQL_DB=${FR_MYSQL_DB:-${MYSQL_DB:-wiki}}
       - WIKI_BASE_URL=https://wiki.tripleperformance.fr
       - GRAPH_REBUILD_HOUR=4
     volumes:
