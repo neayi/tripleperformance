@@ -551,6 +551,31 @@ services:
     # tmpfs:
     #   - /tmp
 
+    graphe:
+        # Carte interactive des pages du wiki FR (graphe/), régénérée chaque nuit depuis la base du wiki
+        build: ./graphe
+        restart: unless-stopped
+        profiles:
+            - full
+        environment:
+            - MYSQL_HOST=${MYSQL_HOST:-db}
+            - MYSQL_USER=${MYSQL_USER}
+            - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+            - FR_MYSQL_DB=${FR_MYSQL_DB:-wiki}
+            - WIKI_BASE_URL=https://wiki.dev.tripleperformance.fr
+            - GRAPH_REBUILD_HOUR=4
+        volumes:
+            - graphe_data:/app/public/data
+        labels:
+            - "traefik.enable=true"
+            - "traefik.http.routers.graphe.rule=Host(`graphe.dev.tripleperformance.fr`)"
+            - "traefik.http.routers.graphe.entrypoints=websecure"
+            - "traefik.http.routers.graphe.tls=true"
+            - "traefik.http.services.graphe.loadbalancer.server.port=3000"
+        networks:
+            - default
+            - traefik
+
     postgres:
         image: postgres:17
         profiles:
@@ -642,4 +667,6 @@ volumes:
     pgdata:
         driver: local
     dbgate-data:
+        driver: local
+    graphe_data:
         driver: local

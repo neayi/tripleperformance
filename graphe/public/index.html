@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>La carte de l'agroécologie · Triple Performance</title>
+    <meta name="description" content="Explorez les milliers de pages de Triple Performance, le wiki de l'agroécologie : pratiques, cultures, bioagresseurs, fermes… et tout ce qui les relie.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="La carte de l'agroécologie · Triple Performance">
+    <meta property="og:description" content="Des milliers de pages, des dizaines de milliers de liens : plongez dans la complexité du monde agricole.">
+    <meta property="og:url" content="https://graphe.tripleperformance.fr/">
+    <meta property="og:site_name" content="Triple Performance">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:image" content="https://graphe.tripleperformance.fr/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Carte des pages du wiki Triple Performance, regroupées en univers : régénération des sols, maraîchage, viticulture, grandes cultures…">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="https://wiki.tripleperformance.fr/skins/skin-neayi/favicon/favicon.ico">
+    <link rel="stylesheet" href="/dist/main.css">
+</head>
+<body>
+    <div id="graph" aria-label="Carte interactive des pages du wiki"></div>
+    <div id="community-labels" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <div class="brand">
+            <h1>La carte de l'agroécologie</h1>
+            <p class="subtitle" id="subtitle">Chargement de la carte…</p>
+        </div>
+        <div class="search">
+            <input id="search" type="search" placeholder="Chercher une page : maïs, couverts, carabes…" autocomplete="off" aria-label="Chercher une page">
+            <ul id="suggestions" role="listbox" hidden></ul>
+        </div>
+        <div class="actions">
+            <button id="random" type="button" title="Partir d'une page au hasard">🎲 Au hasard</button>
+            <button id="reset" type="button" title="Revenir à la vue d'ensemble">Vue d'ensemble</button>
+        </div>
+    </header>
+
+    <aside class="legend" id="legend">
+        <button class="legend-toggle" id="legend-toggle" type="button" aria-expanded="true">Légende</button>
+        <div class="legend-body">
+            <section>
+                <h2>Univers</h2>
+                <ul id="legend-communities"></ul>
+            </section>
+            <section>
+                <h2>Pages</h2>
+                <ul id="legend-groups" class="checks"></ul>
+            </section>
+            <section>
+                <h2>Relations</h2>
+                <ul id="legend-layers" class="checks"></ul>
+            </section>
+        </div>
+    </aside>
+
+    <aside class="panel" id="panel" hidden>
+        <button class="close" id="panel-close" type="button" aria-label="Fermer">×</button>
+        <div class="panel-content">
+            <p class="panel-meta" id="panel-meta"></p>
+            <div class="panel-head">
+                <div class="panel-thumb" id="panel-image"></div>
+                <h2 id="panel-title"></h2>
+            </div>
+            <p class="panel-descr" id="panel-descr"></p>
+            <div class="panel-buttons">
+                <a id="panel-link" class="primary" target="_blank" rel="noopener">Lire la page sur Triple Performance ↗</a>
+            </div>
+            <h3 id="panel-neighbors-title"></h3>
+            <ul id="panel-neighbors"></ul>
+        </div>
+    </aside>
+
+    <footer class="credits">
+        <a href="https://wiki.tripleperformance.fr/?utm_source=graphe&amp;utm_medium=referral" target="_blank" rel="noopener">Triple Performance</a>
+        · le wiki collaboratif de l'agroécologie · <span id="generated"></span>
+    </footer>
+
+    <script type="module" src="/dist/main.js"></script>
+</body>
+</html>

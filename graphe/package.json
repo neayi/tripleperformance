@@ -1,0 +1,21 @@
+{
+  "name": "tripleperformance-graphe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:front": "esbuild src/main.js --bundle --minify --format=esm --target=es2022 --loader:.woff2=file --loader:.woff=file --asset-names=assets/[name]-[hash] --outdir=public/dist",
+    "build:graph": "node build/build-graph.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "graphology": "^0.26.0",
+    "graphology-communities-louvain": "^2.0.2",
+    "graphology-layout-forceatlas2": "^0.10.1",
+    "mysql2": "^3.11.0"
+  },
+  "devDependencies": {
+    "@fontsource/raleway": "^5.1.0",
+    "esbuild": "^0.24.0",
+    "sigma": "^3.0.0"
+  }
+}

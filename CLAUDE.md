@@ -24,6 +24,7 @@ code — instead `bin/build_project.php` clones MediaWiki core and a curated lis
 - `backup/` — DB backup/restore scripts (`backup.sh`, `load-db.sh`, `load-prod-db.sh`, `clear_old_backups.sh`) and SQL dumps under `backup/DBs/`. Needs `backup/.mysql.cnf` (git-ignored) with the root MySQL password.
 - `bin/sql/` — SQL files consumed by `load_db.sh` when creating a fresh DB (`bin/sql/wiki.sql`, migration SQL such as `UpgradeTo1.43.sql`). Prod DB dumps go in `bin/sql/wiki_prod.sql` (git-ignored, not created by default).
 - `docker-compose.yml` / `docker-compose.prod.yml` — dev/preprod vs. production compose files. Dev key services: `traefik`, `web`, `insights_php`, `itinera`, `insights`, `db`, `redis`, `elasticsearch`/`elasticvue`, `piwigo`, `matomo`, `n8n`, `qdrant`, `pdf-to-image`, `chrome-headless`, `itk-info`, `postgres`, `dbgate`. The prod compose additionally splits `web`/`web_maintenance`/`web_preprod` and `insights`/`insights_preprod`, and adds `portainer`.
+- `graphe/` — "La carte de l'agroécologie" (graphe.tripleperformance.fr): small Node container that reads the FR wiki DB (pages, SMW properties set by the page header templates, filtered internal links), recomputes the layout (ForceAtlas2) and the "univers" (Louvain communities) nightly into `public/data/graph.json`, and serves a sigma.js page. Tuning (layers, weights, excluded page types) lives at the top of `graphe/build/build-graph.mjs`.
 - `geoip/` — houses the `geoblock` repo (cloned separately, not vendored) used for geo-blocking rules in Traefik.
 
 ## Common commands
