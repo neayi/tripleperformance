@@ -35,13 +35,17 @@ data.nodes.forEach(([x, y, size, group, type, community, label, page], i) => {
 data.edges.forEach(([a, b, mask]) => {
     const ca = data.nodes[a][5], cb = data.nodes[b][5];
     const color = ca === cb && PALETTE[ca] ? `${PALETTE[ca]}30` : '#ffffff09';
-    graph.addEdge(a, b, { mask, color, size: 0.5 });
+    graph.addEdge(a, b, { mask, color, size: 0.5, inter: ca !== cb });
 });
 state.layerMask = data.layers.filter(l => l.defaultOn).reduce((m, l) => m | l.bit, 0);
 
 const layerLabel = mask => data.layers.find(l => mask & l.bit)?.label || '';
 const typeLabel = n => data.types[graph.getNodeAttribute(n, 'ptype')] || data.groups[graph.getNodeAttribute(n, 'group')].label;
 const pageUrl = (page, utm = true) => `${data.wiki}/wiki/${encodeURIComponent(page.replace(/ /g, '_')).replace(/%3A/g, ':').replace(/%2F/g, '/')}${utm ? '?utm_source=graphe&utm_medium=referral&utm_campaign=carte-agroecologie' : ''}`;
+// Sur petit écran, les nœuds (dimensionnés pour un grand écran) sont réduits pour que les univers restent lisibles.
+const mobile = window.matchMedia('(max-width: 800px)');
+const sizeFactor = () => Math.min(1, Math.max(0.4, Math.min(window.innerWidth, window.innerHeight) / 900));
+let nodeScale = sizeFactor();
 const nodeVisible = n => !state.hiddenGroups.has(graph.getNodeAttribute(n, 'group'));
 
 $('subtitle').textContent = `${fmt(graph.order)} pages de Triple Performance et ${fmt(graph.size)} relations entre elles`;
@@ -86,7 +90,7 @@ let zoomedOut = true;
 const renderer = new Sigma(graph, $('graph'), {
     labelFont: FONT,
     labelWeight: '600',
-    labelSize: 13,
+    labelSize: mobile.matches ? 12 : 13,
     labelDensity: 0.6,
     labelGridCellSize: 120,
     labelRenderedSizeThreshold: 9,
@@ -97,9 +101,9 @@ const renderer = new Sigma(graph, $('graph'), {
     hideEdgesOnMove: false,
     minCameraRatio: 0.02,
     maxCameraRatio: 1.6,
-    stagePadding: 40,
+    stagePadding: mobile.matches ? 16 : 40,
     nodeReducer(node, attrs) {
-        const res = { ...attrs };
+        const res = { ...attrs, size: attrs.size * nodeScale };
         if (!nodeVisible(node)) { res.hidden = true; return res; }
         const focus = state.selected ?? state.hovered;
         if (focus !== null) {
@@ -123,11 +127,18 @@ const renderer = new Sigma(graph, $('graph'), {
         } else if (state.focusCommunity !== null) {
             const c = state.focusCommunity;
             if (graph.getNodeAttribute(s, 'community') !== c && graph.getNodeAttribute(t, 'community') !== c) res.hidden = true;
+        } else if (attrs.inter && nodeScale < 0.7) {
+            res.hidden = true; // petit écran : les liens entre univers formeraient un voile blanc au centre
         }
         return res;
     },
 });
 const camera = renderer.getCamera();
+
+window.addEventListener('resize', () => {
+    const f = sizeFactor();
+    if (f !== nodeScale) { nodeScale = f; renderer.refresh({ skipIndexation: true }); }
+});
 
 camera.on('updated', ({ ratio }) => {
     if ((ratio > 0.35) !== zoomedOut) { zoomedOut = !zoomedOut; renderer.refresh({ skipIndexation: true }); }
@@ -161,14 +172,18 @@ const communityEls = data.communities.map((c, i) => {
 renderer.on('afterRender', () => {
     const ratio = camera.getState().ratio;
     const show = ratio > 0.35 && state.selected === null && state.hovered === null;
+    const box = $('graph').getBoundingClientRect();
     data.communities.forEach((c, i) => {
         const el = communityEls[i];
         const p = renderer.graphToViewport(graph.getNodeAttributes(String(c.hub)));
-        el.style.left = `${p.x}px`;
-        el.style.top = `${p.y}px`;
+        // Le libellé est centré sur sa page principale, mais ne déborde jamais de l'écran.
+        const half = el.offsetWidth / 2 + 6;
+        el.style.left = `${Math.min(Math.max(box.left + p.x, half), window.innerWidth - half)}px`;
+        el.style.top = `${box.top + p.y}px`;
         el.style.opacity = show && (state.focusCommunity === null || state.focusCommunity === i) ? 1 : 0;
     });
 });
+renderer.refresh(); // le premier rendu a eu lieu avant que ce gestionnaire soit branché
 
 // --- Interactions -------------------------------------------------------------------------------
 renderer.on('enterNode', ({ node }) => { state.hovered = node; setFocus(); document.body.style.cursor = 'pointer'; });
@@ -182,14 +197,34 @@ function select(node, { move = true } = {}) {
     setFocus();
     if (node === null) {
         $('panel').hidden = true;
+        setPanelLayout(false);
         history.replaceState(null, '', location.pathname);
         return;
     }
     const attrs = graph.getNodeAttributes(node);
     history.replaceState(null, '', `#${encodeURIComponent(attrs.page)}`);
-    if (move) frame([node, ...state.neighbors], renderer.getNodeDisplayData(node));
     showPanel(node);
+    // Sur mobile, la carte se replie au-dessus du panneau : on recadre toujours, même après un tap sur la carte.
+    if (setPanelLayout(true) || move) frame([node, ...state.neighbors], renderer.getNodeDisplayData(node));
 }
+
+// Hauteur de l'en-tête (variable CSS) : sur mobile, la carte repliée commence sous lui.
+const syncTopbar = () => document.documentElement.style.setProperty('--topbar-h', `${document.querySelector('.topbar').offsetHeight}px`);
+syncTopbar();
+window.addEventListener('resize', syncTopbar);
+
+// Sur mobile, le panneau occupe le bas de l'écran : la zone de la carte est réduite à ce qui reste visible.
+// Renvoie true si la taille de la carte a changé.
+function setPanelLayout(open) {
+    const shrink = open && mobile.matches;
+    $('panel').classList.remove('expanded');
+    if (document.body.classList.contains('panel-open') === shrink) return false;
+    document.body.classList.toggle('panel-open', shrink);
+    renderer.resize();
+    renderer.refresh({ skipIndexation: true });
+    return true;
+}
+$('panel-handle').onclick = () => $('panel').classList.toggle('expanded');
 
 function showPanel(node) {
     const attrs = graph.getNodeAttributes(node);

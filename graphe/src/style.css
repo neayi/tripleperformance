@@ -59,6 +59,9 @@ a { color: var(--accent-light); }
 #suggestions li[aria-selected="true"], #suggestions li:hover { background: rgba(255, 255, 255, 0.08); }
 #suggestions .type { margin-left: auto; color: var(--text-2); font-size: 12px; white-space: nowrap; }
 .actions { display: flex; gap: 8px; }
+.actions button { display: inline-flex; align-items: center; gap: 6px; }
+.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.panel-handle { display: none; }
 .actions button, .panel-buttons button {
     padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
     cursor: pointer; white-space: nowrap;
@@ -121,17 +124,58 @@ a { color: var(--accent-light); }
 .loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--text-2); }
 
 @media (max-width: 800px) {
-    .topbar { flex-wrap: wrap; top: 10px; left: 10px; right: 10px; gap: 8px; }
-    .brand h1 { font-size: 20px; }
-    .search { order: 3; max-width: none; flex-basis: 100%; }
-    .actions { margin-left: auto; }
-    .actions button { padding: 7px 10px; font-size: 13px; }
-    .legend { left: 10px; bottom: 30px; width: auto; max-width: calc(100vw - 20px); padding: 8px 10px; }
-    .legend-toggle { display: block; background: none; border: 0; padding: 2px; font-weight: 600; cursor: pointer; }
+    /* En-tête compact : titre et boutons-icônes sur une ligne, recherche en dessous */
+    .topbar {
+        flex-wrap: wrap; top: 0; left: 0; right: 0; gap: 8px 6px;
+        padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+        background: linear-gradient(var(--bg) 70%, transparent);
+    }
+    .brand { flex: 1; min-width: 0; }
+    .brand h1 { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .subtitle { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .search { order: 3; max-width: none; flex-basis: 100%; margin: 0; }
+    .search input { padding: 9px 14px; font-size: 16px; } /* 16px : évite le zoom automatique d'iOS */
+    .actions button { width: 38px; height: 38px; padding: 0; justify-content: center; }
+    .btn-label { display: none; }
+    #suggestions { max-height: 50dvh; }
+
+    .community-label { font-size: 13px; }
+    .community-label::before { width: 9px; height: 9px; margin-right: 5px; }
+
+    /* Légende : bouton en bas à gauche, s'ouvre en feuille */
+    .legend {
+        left: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; max-width: calc(100vw - 20px);
+        max-height: 60dvh; padding: 6px 12px;
+    }
+    .legend.open { right: 10px; padding: 10px 14px; }
+    .legend-toggle { display: block; background: none; border: 0; padding: 4px 2px; font-weight: 600; cursor: pointer; }
+    .legend.open .legend-toggle { margin-bottom: 4px; }
     .legend:not(.open) .legend-body { display: none; }
-    .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 62vh; border-radius: var(--radius) var(--radius) 0 0; }
-    .community-label { font-size: 15px; }
-    body:has(.panel:not([hidden])) .credits { display: none; }
+    .credits { left: auto; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 55vw; text-align: right; font-size: 11px; }
+    .credits-long { display: none; }
+    body:has(.legend.open) .credits, body.panel-open .credits, body.panel-open .legend { display: none; }
+
+    /* Panneau : feuille en bas d'écran, la carte se replie au-dessus */
+    body.panel-open #graph { top: var(--topbar-h, 0px); bottom: 50dvh; }
+    .panel {
+        top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 50dvh; max-height: none;
+        border-radius: 16px 16px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom);
+        transition: height 0.25s ease;
+    }
+    .panel.expanded { height: 88dvh; }
+    .panel-handle {
+        display: block; position: sticky; top: 0; z-index: 2; width: 100%; height: 22px; margin-bottom: -22px;
+        border: 0; background: none; cursor: pointer;
+    }
+    .panel-handle::before {
+        content: ""; display: block; width: 40px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: rgba(255, 255, 255, 0.3);
+    }
+    .panel-content { padding: 22px 16px 16px; }
+    .panel .close { top: 12px; }
+    .panel-thumb { width: 60px; height: 60px; }
+    .panel h2 { font-size: 18px; }
+    .panel-descr { font-size: 14px; }
+    .panel:not(.expanded) .panel-descr { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 }
 
 /* Mode « ?og » : image de partage 1200×630 */
