@@ -7,7 +7,8 @@ RUN apk add --no-cache wget tar jq && \
     tar xvzf pandoc-${PANDOC_VERSION}-linux-amd64.tar.gz --strip-components 1 -C /usr/local/
 
 # Final image
-FROM docker.n8n.io/n8nio/n8n
+# Docker Hub plutôt que docker.n8n.io (même image), qui renvoie souvent des 429 Too Many Requests
+FROM n8nio/n8n:latest
 
 USER root
 

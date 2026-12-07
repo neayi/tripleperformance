@@ -60,7 +60,11 @@ step "Téléchargement des images ($ENV_NAME)"
 "${COMPOSE[@]}" pull --ignore-buildable
 
 step "Reconstruction des images locales"
-"${COMPOSE[@]}" build --pull
+if ! "${COMPOSE[@]}" build --pull; then
+    # Typiquement un 429 d'un registre : on reconstruit avec les images de base déjà présentes.
+    echo "Le build avec --pull a échoué, nouvel essai avec les images de base locales." >&2
+    "${COMPOSE[@]}" build
+fi
 
 # 3. Conteneurs
 step "Redémarrage des conteneurs modifiés"
