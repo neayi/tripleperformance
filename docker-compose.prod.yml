@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: traefik:3.6
+    image: traefik:3.8
     restart: always
     ports:
       - "80:80"
@@ -23,6 +23,8 @@ services:
       - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
       - "--entrypoints.websecure.address=:443"
       - "--entrypoints.websecure.http.tls=true"
+      - "--entrypoints.web.http.aliasheadersstrategy=delete"
+      - "--entrypoints.websecure.http.aliasheadersstrategy=delete"
 
       # Providers
       - "--providers.docker=true"

@@ -1,6 +1,6 @@
 services:
     traefik:
-        image: traefik:3.6
+        image: traefik:3.8
         ports:
             - "80:80"
             - "443:443"
@@ -21,6 +21,8 @@ services:
             - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
             - "--entrypoints.websecure.address=:443"
             - "--entrypoints.websecure.http.tls=true"
+            - "--entrypoints.web.http.aliasheadersstrategy=delete"
+            - "--entrypoints.websecure.http.aliasheadersstrategy=delete"
             # Attach the static configuration tls.yaml file that contains the tls configuration settings
             - "--providers.file.filename=/dynamic/tls.yaml"
             # Providers
