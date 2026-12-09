@@ -6,6 +6,8 @@
 #   ./pull.sh prod         en prod : seulement la prod
 #   ./pull.sh preprod      en prod : seulement la preprod
 #   ./pull.sh --no-git     ne fait pas le git pull de ce dépôt
+#   ./pull.sh web_preprod  seulement ce(s) service(s) compose (plusieurs possibles) :
+#                          pull/build, up -d --no-deps, puis ses migrations éventuelles
 #
 # L'environnement (dev / prod) est lu dans .env (variable ENV), comme le fait wiki.php.
 #
@@ -20,16 +22,6 @@ set -euo pipefail
 
 cd "$(dirname "$(readlink -f "$0")")"
 
-GIT_PULL=1
-TARGET=all
-for arg in "$@"; do
-    case "$arg" in
-        --no-git) GIT_PULL=0 ;;
-        prod|preprod|all) TARGET=$arg ;;
-        *) echo "Argument inconnu : $arg" >&2; exit 1 ;;
-    esac
-done
-
 step() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 
 ENV_NAME=$(sed -n 's/^\s*ENV\s*=\s*//p' .env 2>/dev/null | tr -d '"'"'"'\r' | tail -1)
@@ -38,6 +30,27 @@ case "$ENV_NAME" in
     prod) COMPOSE=(docker compose -f docker-compose.prod.yml) ;;
     *)    echo "ENV doit valoir dev ou prod dans .env (trouvé : '$ENV_NAME')" >&2; exit 1 ;;
 esac
+
+GIT_PULL=1
+TARGET=all
+SERVICES=()
+KNOWN_SERVICES=$("${COMPOSE[@]}" --profile '*' config --services)
+for arg in "$@"; do
+    case "$arg" in
+        --no-git) GIT_PULL=0 ;;
+        prod|preprod|all) TARGET=$arg ;;
+        *)  if grep -qxF -- "$arg" <<<"$KNOWN_SERVICES"; then
+                SERVICES+=("$arg")
+            else
+                echo "Argument inconnu : $arg (ni option, ni service de ${COMPOSE[*]})" >&2; exit 1
+            fi ;;
+    esac
+done
+
+if (( ${#SERVICES[@]} )) && [[ $TARGET != all ]]; then
+    echo "Donnez soit prod/preprod, soit des services, pas les deux." >&2
+    exit 1
+fi
 
 if [[ $ENV_NAME == dev && $TARGET != all ]]; then
     echo "En dev, il n'y a ni prod ni preprod : lancez ./pull.sh sans argument." >&2
@@ -57,26 +70,41 @@ fi
 
 # 2. Images
 step "Téléchargement des images ($ENV_NAME)"
-"${COMPOSE[@]}" pull --ignore-buildable
+# --ignore-pull-failures : une image absente du registre (tag supprimé) mais présente
+# localement ne doit pas tout arrêter ; up -d échouera de toute façon si elle manque vraiment.
+"${COMPOSE[@]}" pull --ignore-buildable --ignore-pull-failures "${SERVICES[@]}"
 
 step "Reconstruction des images locales"
-if ! "${COMPOSE[@]}" build --pull; then
+if ! "${COMPOSE[@]}" build --pull "${SERVICES[@]}"; then
     # Typiquement un 429 d'un registre : on reconstruit avec les images de base déjà présentes.
     echo "Le build avec --pull a échoué, nouvel essai avec les images de base locales." >&2
-    "${COMPOSE[@]}" build
+    "${COMPOSE[@]}" build "${SERVICES[@]}"
 fi
 
 # 3. Conteneurs
 step "Redémarrage des conteneurs modifiés"
-"${COMPOSE[@]}" up -d
+if (( ${#SERVICES[@]} )); then
+    # --no-deps : ne touche pas aux dépendances (db, redis...) des services demandés.
+    "${COMPOSE[@]}" up -d --no-deps "${SERVICES[@]}"
+else
+    "${COMPOSE[@]}" up -d
+fi
 
 # 4. Migrations
+# wants <service> : vrai si on met tout à jour, ou si ce service a été demandé.
+wants() {
+    (( ${#SERVICES[@]} == 0 )) && return 0
+    local s; for s in "${SERVICES[@]}"; do [[ $s == "$1" ]] && return 0; done
+    return 1
+}
+
 wiki_update() { # $1 = --dev | --prod | --preprod, $2... = langues
     local env=$1; shift
     php wiki.php "$env" "$@" update.php
 }
 
 if [[ $ENV_NAME == dev ]]; then
+  if wants web; then
     step "Wiki : mise à jour du code (build_project.php --update)"
     php wiki.php --dev build_project.php --update
 
@@ -87,12 +115,17 @@ if [[ $ENV_NAME == dev ]]; then
     for lang in $langs; do
         wiki_update --dev "--$lang"
     done
+  fi
 
-    step "Insights : migrations"
-    "${COMPOSE[@]}" exec -T insights_php php artisan migrate --force
+    if wants insights_php; then
+        step "Insights : migrations"
+        "${COMPOSE[@]}" exec -T insights_php php artisan migrate --force
+    fi
 
-    step "Itinera : migrations"
-    "${COMPOSE[@]}" exec -T itinera npm run db:migrate
+    if wants itinera; then
+        step "Itinera : migrations"
+        "${COMPOSE[@]}" exec -T itinera npm run db:migrate
+    fi
 else
     targets=()
     [[ $TARGET == all || $TARGET == prod ]] && targets+=(prod)
@@ -102,14 +135,20 @@ else
         suffix=""
         [[ $t == preprod ]] && suffix=_preprod
 
-        step "Wiki $t : update.php"
-        wiki_update "--$t" --all-languages
+        if wants "web$suffix"; then
+            step "Wiki $t : update.php"
+            wiki_update "--$t" --all-languages
+        fi
 
-        step "Insights $t : migrations"
-        "${COMPOSE[@]}" exec -T --user=www-data:www-data "insights$suffix" php /var/www/html/artisan migrate --force
+        if wants "insights$suffix"; then
+            step "Insights $t : migrations"
+            "${COMPOSE[@]}" exec -T --user=www-data:www-data "insights$suffix" php /var/www/html/artisan migrate --force
+        fi
 
-        step "Itinera $t : migrations"
-        "${COMPOSE[@]}" exec -T "itinera$suffix" npm run db:migrate
+        if wants "itinera$suffix"; then
+            step "Itinera $t : migrations"
+            "${COMPOSE[@]}" exec -T "itinera$suffix" npm run db:migrate
+        fi
     done
 fi
 
