@@ -319,6 +319,8 @@ services:
       ES_JAVA_OPTS: "-Xms4g -Xmx4g"
       discovery.type: single-node
       xpack.security.enabled: "true"
+      # Pas de GeoIP pour Triple Performance : évite le téléchargement des bases GeoLite2 (et les logs associés)
+      ingest.geoip.downloader.enabled: "false"
       http.cors.enabled: "true"
       http.cors.allow-origin: "https://elasticvue.tripleperformance.fr"
       http.cors.allow-headers: X-Requested-With,Content-Type,Content-Length,Authorization
