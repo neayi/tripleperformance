@@ -920,6 +920,15 @@ wfLoadExtension( 'ConvertPDF2Wiki' );
 
 wfLoadExtension( 'NeayiRelatedPages' );
 
+// Campagne Itinera (FR uniquement : Itinera n'existe qu'en français) : carte en fin d'article
+// + carte dans la colonne de droite, à la place de la zone forum masquée pendant la campagne.
+// La question d'accroche est générée par Claude Haiku à partir du titre et de la description de la page.
+if ( $wiki_language == 'fr' ) {
+	wfLoadExtension( 'NeayiItinera' );
+	$wgNeayiItineraClaudeApiKey = getenv( 'CLAUDE_API_KEY', true ) ?: '';
+	$wgDiscourseIntegrationHideDiscussionsZone = true;
+}
+
 wfLoadExtension( 'Math' );
 
 wfLoadExtension( 'WikiSearchMapsLink' );

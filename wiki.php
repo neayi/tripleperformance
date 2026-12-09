@@ -559,6 +559,10 @@ function getScriptPath($script)
         case 'runSyncWithMailchimp.php' :
             return "php /var/www/html/extensions/TriplePerformanceKitchen/bin/$script";
 
+        case 'generateQuestions.php' :
+            // NeayiItinera: pre-generate the Itinera hook questions with Claude Haiku
+            return "php /var/www/html/extensions/NeayiItinera/maintenance/$script";
+
         case 'updateExternalLinks.php' :
             // RottenLinks
             return "php /var/www/html/extensions/RottenLinks/maintenance/$script --memory-limit=512M";

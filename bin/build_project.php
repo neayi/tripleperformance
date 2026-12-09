@@ -422,6 +422,10 @@ function getWikiComponents()
 	$components[] = array(	'dest' => $wiki_extensions_dir . '/NeayiSpecialProperties',
 							'git' => 'https://github.com/neayi/mw-NeayiSpecialProperties.git');
 
+	$components[] = array(	'dest' => $wiki_extensions_dir . '/NeayiItinera',
+							'git' => 'https://github.com/neayi/mw-NeayiItinera.git',
+							'postinstall' => 'composer');
+
 	return $components;
 }
 
