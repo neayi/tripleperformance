@@ -39,7 +39,7 @@ labels:
   @TRAEFIK_LETSENCRYPT@
 
 docker_args:
-  - "--network=traefik @NETWORK_ALIASES@"
+  - "--network=traefik @NETWORK_ALIASES@@DOCKER_RESTART_POLICY@"
 
 params:
   db_default_text_search_config: "pg_catalog.english"

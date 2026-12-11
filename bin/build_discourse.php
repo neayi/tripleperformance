@@ -52,9 +52,15 @@ $replacements = [
 
 if ($env['ENV'] !== 'dev') {
     $replacements['@TRAEFIK_LETSENCRYPT@'] = 'traefik.http.routers.forum.tls.certresolver: letsencrypt';
+    // In prod, keep the launcher's default (--restart=always)
+    $replacements['@DOCKER_RESTART_POLICY@'] = '';
 }
-else
+else {
     $replacements['@TRAEFIK_LETSENCRYPT@'] = '';
+    // In dev, the container must be started manually (./launcher start forum).
+    // The launcher passes --restart=always before docker_args, so this one wins.
+    $replacements['@DOCKER_RESTART_POLICY@'] = ' --restart=no';
+}
 
 $replacements['@OTHER_LANGUAGES@'] = '';
 foreach (['en'] as $k => $langCode) {
