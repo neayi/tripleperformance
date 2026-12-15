@@ -604,6 +604,8 @@ services:
             - PASSWORD_con1=${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
             - PORT_con1=3306
             - ENGINE_con1=mysql@dbgate-plugin-mysql
+            # TLS requis : le driver mysql2 refuse la récupération de clé RSA (caching_sha2_password) en clair
+            - USE_SSL_con1=1
 
             - LABEL_con2=Postgres
             - SERVER_con2=postgres
