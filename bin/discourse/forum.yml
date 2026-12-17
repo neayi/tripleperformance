@@ -156,7 +156,6 @@ hooks:
   after_bundle_exec:
     - exec: cd /var/www/discourse && sudo -E -u discourse bundle exec rake multisite:migrate
 
-
 ## Any custom commands to run after building
 run:
   - exec: echo "Beginning of custom commands"

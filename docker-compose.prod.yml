@@ -551,6 +551,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      # Fichiers déposés sur les fermes (imports, analyses de sol), hors de l'accès web : FARM_FILES_DIR=/app/storage/farms
+      - itinera_farm_files:/app/storage
     restart: always
     labels:
       - "traefik.enable=true"
@@ -626,6 +629,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      # Fichiers déposés sur les fermes (imports, analyses de sol), hors de l'accès web : FARM_FILES_DIR=/app/storage/farms
+      - itinera_preprod_farm_files:/app/storage
     restart: always
     labels:
       - "traefik.enable=true"
@@ -787,4 +793,8 @@ volumes:
   dbgate-data:
     driver: local
   graphe_data:
+    driver: local
+  itinera_farm_files:
+    driver: local
+  itinera_preprod_farm_files:
     driver: local
